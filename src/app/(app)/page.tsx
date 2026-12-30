@@ -7,6 +7,8 @@ import { ArrowRight, Pencil } from "lucide-react";
 import { Button, Select } from "@/components/ui";
 import { openForm } from "@/components/forms/core";
 import { quickActions } from "@/components/views/shell";
+import { HomePhone } from "@/components/views/home-phone";
+import { usePhone } from "@/lib/view";
 import { Badge, Card, Empty, Figure, Note, PageHeader, Status } from "@/components/shared/bits";
 import { dec, fmtG, fmtINR, fmtNum } from "@/lib/domain/decimal";
 import { dashboard, isActive, isOpenOrder, jobs, monthly, orderTotals, partyName, TXN_LABEL } from "@/lib/domain/selectors";
@@ -39,7 +41,8 @@ function Activity() {
   );
 }
 
-export default function DashboardPage() {
+export default function DashboardPage() { return usePhone() ? <HomePhone /> : <Dashboard />; }
+function Dashboard() {
   const db = useDb(), router = useRouter(), d = React.useMemo(() => dashboard(db), [db]), today = todayISO();
   const recent = [...db.txns].sort((a, b) => b.seq - a.seq).slice(0, 7), orders = [...db.orders].sort((a, b) => (b.createdAt + b.number).localeCompare(a.createdAt + a.number)).slice(0, 5);
   const due = db.orders.filter(isOpenOrder).sort((a, b) => a.expectedDelivery.localeCompare(b.expectedDelivery)).slice(0, 5);

@@ -39,3 +39,8 @@
 @utility num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 767px) { input, select, textarea { font-size: 16px !important; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+/* Phone app feel */
+@media (max-width: 767px) { html { scrollbar-width: none; } button, a { -webkit-tap-highlight-color: transparent; } }
+/* Phone frame on computers: a fixed 412 x 892 phone, scaled down to fit shorter screens */
+.phone-body { width: 412px; height: 892px; transform-origin: 0 0; scale: var(--fit); }
+.phone-fit { --fit: min(1, tan(atan2(100dvh - 40px, 892px))); width: calc(412px * var(--fit)); height: calc(892px * var(--fit)); }

@@ -6,19 +6,19 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, description, actions, back }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string } }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mb-5">
       <div className="min-w-0">
         {back && <Link href={back.href} className="text-[13px] text-gold-deep hover:underline">← {back.label}</Link>}
         <h1 className="font-display text-[28px] leading-tight">{title}</h1>
-        {description && <div className="mt-0.5 text-muted">{description}</div>}
+        {description && <div className={cn("mt-0.5 text-muted", typeof description === "string" && "max-md:hidden")}>{description}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-0.5 max-md:[scrollbar-width:none] max-md:[&>*]:shrink-0 md:flex-wrap">{actions}</div>}
     </header>
   );
 }
 export function Card({ title, action, children, className, flush }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean }) {
   return (
-    <section className={cn("min-w-0 rounded-xl border bg-paper", className)}>
+    <section className={cn("min-w-0 rounded-2xl border bg-paper md:rounded-xl", className)}>
       {title && <div className="flex min-h-13 items-center justify-between gap-3 border-b px-4 py-2.5"><h2 className="font-medium">{title}</h2>{action}</div>}
       <div className={flush ? "" : "p-4"}>{children}</div>
     </section>
@@ -46,6 +46,16 @@ export function Figure({ label, value, note, tone, icon }: { label: string; valu
       <dt className="flex items-center gap-1.5 text-[13px] text-muted">{icon}{label}</dt>
       <dd className={cn("num mt-0.5 text-lg font-medium leading-snug", tone === "due" && "text-due", tone === "ok" && "text-ok", tone === "wait" && "text-wait")}>{value}</dd>
       {note && <dd className="text-[12.5px] leading-snug text-muted">{note}</dd>}
+    </div>
+  );
+}
+/** One compact line of a phone list: avatar, two lines of text, figures on the right. */
+export function ListItem({ name, avatar = name, title, sub, value, note }: { name: string; avatar?: React.ReactNode; title: React.ReactNode; sub: React.ReactNode; value?: React.ReactNode; note?: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-gold-wash font-medium text-gold-deep [&_svg]:size-5">{typeof avatar === "string" ? avatar[0] : avatar}</span>
+      <div className="min-w-0 flex-1"><div className="truncate text-[15px] font-medium">{title}</div><div className="truncate text-[13px] text-muted">{sub}</div></div>
+      <div className="shrink-0 text-right"><div className="num text-[15px]">{value}</div><div className="num text-[12.5px] text-muted">{note}</div></div>
     </div>
   );
 }

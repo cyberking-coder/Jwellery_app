@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Button, Select } from "@/components/ui";
 import { DataTable, type Column } from "@/components/shared/data-table";
-import { Card, Empty, PageHeader, PartyBalance, SampleTag, Status } from "@/components/shared/bits";
+import { Card, Empty, ListItem, PageHeader, PartyBalance, SampleTag, Status } from "@/components/shared/bits";
 import { openForm } from "@/components/forms/core";
 import { customerSummary } from "@/lib/domain/selectors";
 import { useDb } from "@/lib/store";
@@ -28,7 +28,7 @@ export default function CustomersPage() {
   return (
     <>
       <PageHeader title="Customers" description="Gold and cash accounts, kept separately for each customer." actions={<Button onClick={() => openForm("customer", {})}><UserPlus />Add customer</Button>} />
-      <Card flush><DataTable caption="Customers" rows={shown} columns={cols} rowKey={(r) => r.c.id} onRow={(r) => router.push(`/customers/${r.c.id}`)} search={(r) => `${r.c.name} ${r.c.code} ${r.c.mobile} ${r.c.address}`} searchPlaceholder="Search name, mobile or ID"
+      <Card flush><DataTable caption="Customers" rows={shown} columns={cols} rowKey={(r) => r.c.id} card={(r) => <ListItem name={r.c.name} title={r.c.name} sub={`${r.c.code} · ${r.c.mobile}`} value={<PartyBalance value={r.s.gold} unit="gold" words={false} />} note={<PartyBalance value={r.s.cash} unit="cash" words={false} className="text-[12.5px]" />} />} onRow={(r) => router.push(`/customers/${r.c.id}`)} search={(r) => `${r.c.name} ${r.c.code} ${r.c.mobile} ${r.c.address}`} searchPlaceholder="Search name, mobile or ID"
         filters={<Select aria-label="Filter customers" value={filter} onChange={(e) => setFilter(e.target.value)} className="w-52"><option value="">All customers</option><option value="gold">Gold to receive</option><option value="cash">Cash to receive</option><option value="credit">Shop owes them</option><option value="settled">Fully settled</option><option value="active">Active accounts</option><option value="inactive">Inactive accounts</option></Select>}
         empty={<Empty title={filter ? "No customers in this filter" : "No customers yet"} action={!filter && <Button onClick={() => openForm("customer", {})}>Add customer</Button>} />} /></Card>
     </>

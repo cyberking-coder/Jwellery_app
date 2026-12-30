@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL ?? "http://localhost:3000", shots = process.env.SHOTS;
 const browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, acceptDownloads: true }), page = await ctx.newPage();
+await ctx.addCookies([{ name: "cj_view", value: "wide", url: base }]); // full desktop view instead of the phone frame
 page.setDefaultTimeout(6000);
 const problems = [];
 page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));

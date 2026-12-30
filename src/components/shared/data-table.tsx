@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import { Empty } from "./bits";
 import { cn } from "@/lib/utils";
@@ -9,11 +9,12 @@ export interface Column<T> {
   id: string; header: string; cell: (row: T) => React.ReactNode; sort?: (row: T) => string | number;
   right?: boolean; className?: string; /** card layout on phones: title, or hidden */ mobile?: "title" | "hide";
 }
-export function DataTable<T>({ rows, columns, rowKey, search, searchPlaceholder = "Search", filters, onRow, empty, pageSize = 25, foot, caption, initialSort }: {
+export function DataTable<T>({ rows, columns, rowKey, search, searchPlaceholder = "Search", filters, onRow, empty, pageSize = 25, foot, caption, initialSort, card }: {
   rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; search?: (r: T) => string; searchPlaceholder?: string; filters?: React.ReactNode;
   onRow?: (r: T) => void; empty?: React.ReactNode; pageSize?: number; foot?: React.ReactNode; caption: string; initialSort?: { id: string; desc: boolean };
+  /** compact phone row; without it every column is listed */ card?: (r: T) => React.ReactNode;
 }) {
-  const [q, setQ] = React.useState(""), [sort, setSort] = React.useState(initialSort), [page, setPage] = React.useState(0);
+  const [q, setQ] = React.useState(""), [sort, setSort] = React.useState(initialSort), [page, setPage] = React.useState(0), [more, setMore] = React.useState(!search);
   const shown = React.useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const out = words.length && search ? rows.filter((r) => { const t = search(r).toLowerCase(); return words.every((w) => t.includes(w)); }) : [...rows];
@@ -28,8 +29,9 @@ export function DataTable<T>({ rows, columns, rowKey, search, searchPlaceholder 
     <div>
       {(search || filters) && (
         <div className="flex flex-wrap items-center gap-2 border-b p-3">
-          {search && <div className="relative min-w-52 flex-1 sm:max-w-xs"><Search aria-hidden className="absolute left-3 top-3 size-4 text-muted" /><Input type="search" aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} className="pl-9" /></div>}
-          {filters}
+          {search && <div className="relative min-w-0 flex-1 sm:max-w-xs"><Search aria-hidden className="absolute left-3 top-3 size-4 text-muted" /><Input type="search" aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} className="pl-9" /></div>}
+          {search && filters && <Button variant={more ? "primary" : "outline"} size="icon" className="md:hidden" aria-label="Filters" aria-expanded={more} onClick={() => setMore(!more)}><SlidersHorizontal /></Button>}
+          {filters && <div className={cn("flex flex-wrap items-center gap-2 max-md:w-full md:contents", !more && "max-md:hidden")}>{filters}</div>}
         </div>
       )}
       {!view.length ? (empty && !q ? empty : <Empty title="Nothing matches">Try a different search or filter.</Empty>) : <>
@@ -55,11 +57,11 @@ export function DataTable<T>({ rows, columns, rowKey, search, searchPlaceholder 
         </div>
         <ul className="divide-y md:hidden">
           {view.map((r) => (
-            <li key={rowKey(r)} onClick={open(r)} className="px-4 py-3">
+            <li key={rowKey(r)} onClick={open(r)} className={cn("px-4 py-3", onRow && "active:bg-sand")}>{card ? (onRow ? <button type="button" className="block w-full text-left" onClick={() => onRow(r)}>{card(r)}</button> : card(r)) : <>
               <div className="mb-1.5 font-medium">{title.cell(r)}</div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {columns.filter((c) => c !== title && c.mobile !== "hide").map((c) => <div key={c.id} className="min-w-0">{c.header && <dt className="text-[12px] text-muted">{c.header}</dt>}<dd className="break-words">{c.cell(r)}</dd></div>)}
-              </dl>
+              </dl></>}
             </li>
           ))}
         </ul>

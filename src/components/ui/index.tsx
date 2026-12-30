@@ -50,8 +50,9 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
       <Dg.Portal>
         <Dg.Overlay className="fixed inset-0 z-40 animate-fade bg-ink/40" />
         <Dg.Content onInteractOutside={(e) => e.preventDefault()} {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn("fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] animate-in flex-col rounded-t-2xl bg-paper shadow-2xl outline-none sm:inset-x-4 sm:bottom-auto sm:top-[50dvh] sm:mx-auto sm:max-h-[92dvh] sm:-translate-y-1/2 sm:rounded-2xl sm:animate-fade", wide ? "sm:max-w-5xl" : "sm:max-w-xl")}>
-          <header className="flex items-start gap-3 border-b px-5 py-4">
+          className={cn("fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] animate-in flex-col rounded-t-3xl bg-paper shadow-2xl outline-none sm:inset-x-4 sm:bottom-auto sm:top-[50dvh] sm:mx-auto sm:max-h-[92dvh] sm:-translate-y-1/2 sm:rounded-2xl sm:animate-fade", wide ? "sm:max-w-5xl" : "sm:max-w-xl")}>
+          <span aria-hidden className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" />
+          <header className="flex items-start gap-3 border-b px-5 pb-4 pt-3 sm:pt-4">
             <div className="min-w-0 flex-1">
               <Dg.Title className="font-medium text-lg leading-tight">{title}</Dg.Title>
               {description && <Dg.Description className="mt-0.5 text-[13px] text-muted">{description}</Dg.Description>}
@@ -59,7 +60,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             <Dg.Close className="-mr-2 grid size-9 place-items-center rounded-lg text-muted hover:bg-sand" aria-label="Close"><X className="size-5" /></Dg.Close>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
-          {footer && <footer className="flex flex-wrap justify-end gap-2 border-t px-5 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">{footer}</footer>}
+          {footer && <footer className="flex flex-wrap justify-end gap-2 border-t px-5 py-3 max-sm:[&>button]:h-12 max-sm:[&>button]:flex-1 pb-[max(.75rem,env(safe-area-inset-bottom))]">{footer}</footer>}
         </Dg.Content>
       </Dg.Portal>
     </Dg.Root>

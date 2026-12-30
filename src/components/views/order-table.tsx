@@ -2,9 +2,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ClipboardList } from "lucide-react";
 import { buttonStyles } from "@/components/ui";
 import { DataTable, type Column } from "@/components/shared/data-table";
-import { Empty, SampleTag, Status } from "@/components/shared/bits";
+import { Empty, ListItem, SampleTag, Status } from "@/components/shared/bits";
 import { fmtINR, fmtNum } from "@/lib/domain/decimal";
 import { isOpenOrder, orderTotals } from "@/lib/domain/selectors";
 import type { Order } from "@/lib/domain/types";
@@ -23,6 +24,6 @@ export function OrderTable({ orders, customer = true, filters }: { orders: Order
     { id: "due", header: "Expected delivery", cell: (o) => <span className={`num ${isOpenOrder(o) && o.expectedDelivery < today ? "text-due" : "text-muted"}`}>{fmtDate(o.expectedDelivery)}</span>, sort: (o) => o.expectedDelivery },
     { id: "status", header: "Status", cell: (o) => <Status value={o.status} />, sort: (o) => o.status },
   ];
-  return <DataTable caption="Orders" rows={orders} columns={cols} rowKey={(o) => o.id} onRow={(o) => router.push(`/orders/${o.id}`)} filters={filters} initialSort={{ id: "number", desc: true }} searchPlaceholder="Search orders" search={(o) => `${o.number} ${name(o)} ${o.items.map((i) => `${i.name} ${i.category}`).join(" ")}`}
+  return <DataTable caption="Orders" rows={orders} columns={cols} rowKey={(o) => o.id} card={(o) => <ListItem name={name(o)} avatar={<ClipboardList />} title={customer ? name(o) : o.items.map((i) => i.name).join(", ")} sub={<span className="num">{o.number} · {fmtDate(o.expectedDelivery)}</span>} value={`${fmtNum(orderTotals(o.items).fine)} g`} note={<Status value={o.status} />} />} onRow={(o) => router.push(`/orders/${o.id}`)} filters={filters} initialSort={{ id: "number", desc: true }} searchPlaceholder="Search orders" search={(o) => `${o.number} ${name(o)} ${o.items.map((i) => `${i.name} ${i.category}`).join(" ")}`}
     empty={<Empty title="No orders here" action={<Link href="/orders/new" className={buttonStyles({})}>Create order</Link>} />} />;
 }

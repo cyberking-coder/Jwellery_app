@@ -4,6 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL ?? "http://localhost:3000", browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 1360, height: 900 } })).newPage();
+await page.context().addCookies([{ name: "cj_view", value: "wide", url: base }]); // full desktop view instead of the phone frame
 page.setDefaultTimeout(6000);
 const problems = []; page.on("pageerror", (e) => problems.push(e.message)); page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
 const dlg = page.getByRole("dialog"), see = (t, l = page) => l.getByText(t).first().waitFor(), btn = (n, l = page) => l.getByRole("button", { name: n, exact: true }).first(), go = (p) => page.goto(base + p);

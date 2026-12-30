@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Button, Select } from "@/components/ui";
 import { DataTable, type Column } from "@/components/shared/data-table";
-import { Card, Empty, PageHeader, SampleTag, Status } from "@/components/shared/bits";
+import { Card, Empty, ListItem, PageHeader, SampleTag, Status } from "@/components/shared/bits";
 import { openForm } from "@/components/forms/core";
 import { fmtG, fmtINR } from "@/lib/domain/decimal";
 import { karigarSummary } from "@/lib/domain/selectors";
@@ -27,7 +27,7 @@ export default function KarigarsPage() {
   return (
     <>
       <PageHeader title="Karigars" description="Gold given out, gold returned and making charges for each karigar." actions={<Button onClick={() => openForm("karigar", {})}><UserPlus />Add karigar</Button>} />
-      <Card flush><DataTable caption="Karigars" rows={shown} columns={cols} rowKey={(r) => r.k.id} onRow={(r) => router.push(`/karigars/${r.k.id}`)} searchPlaceholder="Search name, mobile or work" search={(r) => `${r.k.name} ${r.k.code} ${r.k.mobile} ${r.k.workType}`}
+      <Card flush><DataTable caption="Karigars" rows={shown} columns={cols} rowKey={(r) => r.k.id} card={(r) => <ListItem name={r.k.name} title={r.k.name} sub={r.k.workType} value={r.s.pending.isZero() ? <span className="text-ok">No gold due</span> : <b className="font-medium text-wait">{fmtG(r.s.pending)}</b>} note={r.s.toVerify.length > 0 ? <Status value="To verify" /> : r.s.payable.isZero() ? "Nothing to pay" : `${fmtINR(r.s.payable)} to pay`} />} onRow={(r) => router.push(`/karigars/${r.k.id}`)} searchPlaceholder="Search name, mobile or work" search={(r) => `${r.k.name} ${r.k.code} ${r.k.mobile} ${r.k.workType}`}
         filters={<Select aria-label="Filter karigars" value={filter} onChange={(e) => setFilter(e.target.value)} className="w-52"><option value="">All karigars</option><option value="gold">Gold pending</option><option value="pay">Payment pending</option><option value="verify">Difference to verify</option><option value="active">Active accounts</option><option value="inactive">Inactive accounts</option></Select>}
         empty={<Empty title={filter ? "No karigars in this filter" : "No karigars yet"} action={!filter && <Button onClick={() => openForm("karigar", {})}>Add karigar</Button>} />} /></Card>
     </>

@@ -16,7 +16,7 @@ Open http://localhost:3000. Demo logins: `owner@chandni.demo` / `owner123` and `
 | `npm test` | Accounting engine, statement and report tests |
 | `npm run typecheck` | TypeScript |
 | `npm run build && npm start` | Production build |
-| `npm run test:e2e` | Client demo journey in a browser. Needs a running server and Playwright available to Node |
+| `npm run test:e2e` | Client demo journey, other workflows and the phone version in a browser. Needs a running server and Playwright available to Node |
 
 Before a demonstration, open **Demo guide** in the sidebar and press **Reset sample data**.
 
@@ -33,3 +33,7 @@ Before a demonstration, open **Demo guide** in the sidebar and press **Reset sam
 Import the repository; no variables are needed for a demo. For anything other than a demo set `DEMO_MODE=false`, a `SESSION_SECRET` of 32+ characters and the login variables in `.env.example`.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the accounting rules.
+
+## Phone and desktop views
+
+The prototype is designed as a phone app. On a phone the link opens it directly, and it can be added to the home screen. On a computer the same link shows it inside a phone frame; use **Full desktop view** beside the phone to switch, and **Phone view** in the account menu to go back.

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui";
 import { DataTable, type Column } from "@/components/shared/data-table";
-import { Empty, Status } from "@/components/shared/bits";
+import { Empty, ListItem, Status } from "@/components/shared/bits";
 import { openForm } from "@/components/forms/core";
 import { fmtNum } from "@/lib/domain/decimal";
 import { partyName, type Job } from "@/lib/domain/selectors";
@@ -21,5 +21,6 @@ export function JobTable({ rows, compact, karigar = true, filters }: { rows: Job
     ...(compact ? [] : [{ id: "due", header: "Expected", cell: (j: Job) => <span className={`num ${j.status !== "Reconciled" && j.status !== "To verify" && j.issue.meta!.expectedReturn! < today ? "text-due" : "text-muted"}`}>{fmtDate(j.issue.meta!.expectedReturn!)}</span>, sort: (j: Job) => j.issue.meta!.expectedReturn! }]),
     { id: "status", header: "Status", cell: (j) => <Status value={j.status} />, sort: (j) => j.status }, { id: "act", header: "", cell: act },
   ];
-  return <DataTable caption="Karigar jobs" rows={rows} columns={cols} rowKey={(j) => j.issue.id} filters={filters} initialSort={{ id: "item", desc: true }} searchPlaceholder="Search jobs" search={compact ? undefined : (j) => `${j.issue.number} ${partyName(db, j.issue)} ${j.issue.meta?.itemName} ${order(j)?.number ?? ""}`} empty={<Empty title="No jobs here" action={<Button onClick={() => openForm("issue", {})}>Issue gold</Button>} />} />;
+  return <DataTable caption="Karigar jobs" rows={rows} columns={cols} rowKey={(j) => j.issue.id} card={(j) => { const late = j.status !== "Reconciled" && j.status !== "To verify" && j.issue.meta!.expectedReturn! < today; return <><ListItem name={partyName(db, j.issue)} title={j.issue.meta?.itemName} sub={`${partyName(db, j.issue)} · ${j.issue.number}`} value={`${fmtNum(j.issuedFine)} g`} note="issued fine" />
+      <div className="mt-2 flex items-center gap-2 text-[13px]"><Status value={j.status} /><span className={`num min-w-0 flex-1 truncate ${late ? "text-due" : "text-muted"}`}>{j.status === "Part returned" ? `${fmtNum(j.pending)} g left` : j.returns.length ? `${j.difference.gt(0) ? "+" : ""}${fmtNum(j.difference)} g` : `${late ? "Overdue" : "Due"} ${fmtDate(j.issue.meta!.expectedReturn!)}`}</span>{act(j)}</div></>; }} filters={filters} initialSort={{ id: "item", desc: true }} searchPlaceholder="Search jobs" search={compact ? undefined : (j) => `${j.issue.number} ${partyName(db, j.issue)} ${j.issue.meta?.itemName} ${order(j)?.number ?? ""}`} empty={<Empty title="No jobs here" action={<Button onClick={() => openForm("issue", {})}>Issue gold</Button>} />} />;
 }
