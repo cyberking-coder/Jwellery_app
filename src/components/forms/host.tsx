@@ -5,7 +5,9 @@ import { IssueForm, KarigarCashForm, ReconcileForm, ReturnForm } from "./karigar
 import { CustomerForm, KarigarForm, OpeningForm } from "./party-forms";
 import { ReverseForm, StockCountForm, StockMoveForm, TxnDetail } from "./stock-forms";
 import { StatementForm, StatementViewer } from "./statement-forms";
-import { Dialog } from "@/components/ui";
+import { Dialog, DialogInfo } from "@/components/ui";
+import { GuideText } from "@/components/shared/guide-text";
+import { topicFor } from "@/lib/guide";
 import { Note } from "@/components/shared/bits";
 import { permissionFor, PERMISSIONS } from "@/lib/domain/permissions";
 import type { Command } from "@/lib/domain/schemas";
@@ -26,5 +28,5 @@ export function FormHost() {
   const type = POSTS[open.kind], need = type && permissionFor(type);
   if (need && !can(need)) return <Dialog open onOpenChange={closeForm} title="Permission needed"><Note tone="wait">Your account cannot do this yet. Ask the Owner to enable “{PERMISSIONS[need].label}” in Settings → Users.</Note></Dialog>;
   const C = FORMS[open.kind] as React.ComponentType<object>;
-  return <C key={open.key} {...open.props} />;
+  return <DialogInfo.Provider value={<GuideText topic={topicFor({ path: "", form: open.kind, tab: "", sheet: "" })} />}><C key={open.key} {...open.props} /></DialogInfo.Provider>;
 }

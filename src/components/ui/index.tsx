@@ -2,7 +2,8 @@
 import * as React from "react";
 import { AlertDialog as A, Checkbox as C, Dialog as Dg, DropdownMenu as M, Switch as Sw, Tabs as T } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Check, ChevronDown, Loader2, X } from "lucide-react";
+import { Check, ChevronDown, Info, Loader2, X } from "lucide-react";
+import { useGuideTab } from "@/lib/place";
 import { cn } from "@/lib/utils";
 
 /* shadcn/ui-style primitives on Radix, themed for Chandni Jewellers */
@@ -42,9 +43,12 @@ export const Switch = (p: React.ComponentProps<typeof Sw.Root>) => (
   <Sw.Root {...p} className="relative h-6 w-10 shrink-0 rounded-full bg-line-strong transition-colors data-[state=checked]:bg-ok disabled:opacity-60"><Sw.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[18px]" /></Sw.Root>
 );
 
+/** Explanation of the open form; adds an info button to its header. */
+export const DialogInfo = React.createContext<React.ReactNode>(null);
 export function Dialog({ open, onOpenChange, title, description, children, footer, wide }: {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean;
 }) {
+  const info = React.useContext(DialogInfo), [about, setAbout] = React.useState(false);
   return (
     <Dg.Root open={open} onOpenChange={onOpenChange}>
       <Dg.Portal>
@@ -57,9 +61,10 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               <Dg.Title className="font-medium text-lg leading-tight">{title}</Dg.Title>
               {description && <Dg.Description className="mt-0.5 text-[13px] text-muted">{description}</Dg.Description>}
             </div>
-            <Dg.Close className="-mr-2 grid size-9 place-items-center rounded-lg text-muted hover:bg-sand" aria-label="Close"><X className="size-5" /></Dg.Close>
+            {info && <button type="button" aria-label="What is this?" aria-expanded={about} onClick={() => setAbout(!about)} className={cn("grid size-9 shrink-0 place-items-center rounded-lg text-gold-deep hover:bg-sand", about && "bg-gold-wash")}><Info className="size-5" /></button>}
+            <Dg.Close className="-mr-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-sand" aria-label="Close"><X className="size-5" /></Dg.Close>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{info && about && <div className="mb-5 rounded-xl border p-4">{info}</div>}{children}</div>
           {footer && <footer className="flex flex-wrap justify-end gap-2 border-t px-5 py-3 max-sm:[&>button]:h-12 max-sm:[&>button]:flex-1 pb-[max(.75rem,env(safe-area-inset-bottom))]">{footer}</footer>}
         </Dg.Content>
       </Dg.Portal>
@@ -86,6 +91,7 @@ export function Confirm({ open, title, children, confirmLabel, cancelLabel = "Go
   );
 }
 export function Tabs({ tabs, value, onChange, children, label }: { tabs: { id: string; label: string; count?: number }[]; value: string; onChange: (v: string) => void; children: React.ReactNode; label: string }) {
+  useGuideTab(label, value);
   return (
     <T.Root value={value} onValueChange={onChange}>
       <T.List aria-label={label} className="-mx-4 mb-4 flex gap-1 overflow-x-auto border-b px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
