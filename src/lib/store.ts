@@ -25,7 +25,9 @@ export const useStore = create<Store>((set, get) => ({
     if (get().db) return;
     try {
       let db = repo.load();
-      if (!db) { db = seedDatabase(todayISO()); repo.save(db); }
+      // Devices still holding the first, larger sample (five customers) with nothing added to it move to the current one.
+      const oldSample = !!db && db.customers.length === 5 && !db.statements.length && [...db.customers, ...db.karigars, ...db.orders, ...db.txns].every((x) => x.sample);
+      if (!db || oldSample) { db = { ...seedDatabase(todayISO()), ...(db && { settings: db.settings }) }; repo.save(db); }
       set({ db });
       repo.onExternalChange(() => { const next = repo.load(); if (next) set({ db: next }); });
     } catch (e) { set({ loadError: e instanceof Error ? e.message : "Could not open the saved data." }); }

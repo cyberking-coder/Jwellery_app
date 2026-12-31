@@ -31,6 +31,7 @@ describe("purity", () => {
 });
 
 describe("seed", () => {
+  it("has one customer and one karigar", () => { expect(seed.customers.map((c) => c.name)).toEqual(["Ritesh"]); expect(seed.karigars.map((c) => c.name)).toEqual(["Suresh"]); });
   it("every entry balances and ids are unique", () => { invariant(seed); expect(new Set(seed.txns.map((t) => t.number)).size).toBe(seed.txns.length); });
   it("Ritesh: 36 required, 25 deposited, 11 pending", () => {
     const s = customerSummary(seed, id(seed, "Ritesh"));
@@ -125,7 +126,7 @@ describe("safety", () => {
   });
   it("karigar pending − excess = net ledger balance", () => {
     for (const p of seed.karigars) { const s = karigarSummary(seed, p.id); expect(s.pending.minus(s.excess).eq(s.net)).toBe(true); }
-    expect(jobs(seed).length).toBe(7); expect(dashboard(seed).toVerify).toBe(1);
+    expect(jobs(seed).length).toBe(1); expect(dashboard(seed).toVerify).toBe(1);
   });
   it("stock count posts the difference as an adjustment", () => {
     const cur = stockSummary(seed, "silver").buckets[0];

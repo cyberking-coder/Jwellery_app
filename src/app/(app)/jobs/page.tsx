@@ -10,7 +10,9 @@ import { jobs } from "@/lib/domain/selectors";
 import { todayISO, useDb } from "@/lib/store";
 
 function Jobs() {
-  const db = useDb(), q = useSearchParams(), [tab, setTab] = React.useState(q.get("show") === "verify" ? "verify" : "open"), all = jobs(db), today = todayISO();
+  const db = useDb(), q = useSearchParams(), all = jobs(db), today = todayISO();
+  // Start on the jobs that need checking when nothing is out with a karigar.
+  const [tab, setTab] = React.useState(() => (q.get("show") === "verify" || (!all.some((j) => j.status === "Issued" || j.status === "Part returned") && all.some((j) => j.status === "To verify")) ? "verify" : "open"));
   const sets = { open: all.filter((j) => j.status === "Issued" || j.status === "Part returned"), late: all.filter((j) => (j.status === "Issued" || j.status === "Part returned") && j.issue.meta!.expectedReturn! < today), verify: all.filter((j) => j.status === "To verify"), done: all.filter((j) => j.status === "Reconciled"), all };
   return (
     <>

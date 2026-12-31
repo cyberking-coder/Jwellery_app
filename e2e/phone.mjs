@@ -17,7 +17,7 @@ async function journey() {
   const shot = async (n) => { await page.waitForTimeout(250); if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
   const add = async (n) => { await page.getByRole("button", { name: "New entry" }).click(); await shot("p-add"); await dlg.getByRole("button", { name: n }).click(); };
   await page.goto(base); assert.equal(await page.locator("iframe").count(), 0); await signIn(page); step("phone opens the app itself, not the frame");
-  await tabs.getByRole("link", { name: "Customers" }).click(); await page.getByRole("button", { name: /Ritesh/ }).click(); await see("11.000 g"); await shot("p-ritesh");
+  await tabs.getByRole("link", { name: "Customers" }).click(); await page.getByRole("button", { name: /Ritesh CJ-C001/ }).click(); await see("11.000 g"); await shot("p-ritesh");
   await page.getByRole("button", { name: "New order" }).click(); await page.getByLabel("Item name").fill("Demo Necklace"); await page.getByLabel("Gross weight (g)").fill("20"); await page.getByLabel("Required purity").selectOption("90");
   assert.equal(await page.getByTestId("fine").innerText(), "18.000 g"); await page.getByRole("button", { name: "Create order" }).click(); await page.waitForURL(/orders\/(?!new)/); await see("29.000 g"); await shot("p-order"); step("order booked, 29 g pending");
   await page.getByRole("button", { name: "Gold deposit" }).click(); await dlg.getByLabel("Gross weight (g)").fill("10"); await shot("p-deposit"); await dlg.getByRole("button", { name: "Save entry", exact: true }).click(); await see("19.000 g"); step("10 g deposited, 19 g pending");
@@ -36,7 +36,7 @@ async function journey() {
 }
 async function frame() {
   const page = await open({ viewport: { width: 1920, height: 1000 } }), app = page.frameLocator("iframe");
-  await page.goto(base); await signIn(app); await app.getByRole("link", { name: "Customers", exact: true }).first().click(); await app.getByRole("button", { name: /Ritesh/ }).click(); await app.getByText("Current fine gold balance").waitFor();
+  await page.goto(base); await signIn(app); await app.getByRole("link", { name: "Customers", exact: true }).first().click(); await app.getByRole("button", { name: /Ritesh CJ-C001/ }).click(); await app.getByText("Current fine gold balance").waitFor();
   await page.waitForURL(/customers\/.+/); await page.reload(); await app.getByText("Current fine gold balance").waitFor(); step("computer: phone frame, refresh stays on the page");
   await app.getByRole("button", { name: "Open menu" }).click(); await app.getByRole("button", { name: "Desktop view" }).click(); await page.getByRole("link", { name: "Dashboard", exact: true }).waitFor(); assert.equal(await page.locator("iframe").count(), 0);
   await page.getByRole("button", { name: /^Account/ }).click(); await page.getByRole("menuitem", { name: "Phone view" }).click(); await app.getByText("Current fine gold balance").waitFor(); step("computer: desktop view and back");
