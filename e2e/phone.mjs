@@ -16,7 +16,7 @@ async function journey() {
   const see = (t, l = page) => l.getByText(t, { exact: false }).filter({ visible: true }).first().waitFor();
   const shot = async (n) => { await page.waitForTimeout(250); if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
   const add = async (n) => { await page.getByRole("button", { name: "New entry" }).click(); await shot("p-add"); await dlg.getByRole("button", { name: n }).click(); };
-  await page.goto(base); assert.equal(await page.locator("iframe").count(), 0); await signIn(page); await page.getByRole("button", { name: "About this screen" }).click(); await dlg.getByText("Shows the whole business").waitFor(); await shot("p-about"); await dlg.getByRole("button", { name: "Close" }).click(); await dlg.waitFor({ state: "detached" }); step("phone opens the app itself, not the frame");
+  await page.goto(base); assert.equal(await page.locator("iframe").count(), 0); await signIn(page); await page.getByRole("button", { name: "About this screen" }).click(); await dlg.getByText("Shows the whole business").waitFor(); await shot("p-about"); await dlg.getByRole("button", { name: "हिंदी" }).click(); await dlg.getByText("पूरा कारोबार").waitFor(); await shot("p-about-hi"); await dlg.getByRole("button", { name: "English" }).click(); await dlg.getByRole("button", { name: "Close" }).click(); await dlg.waitFor({ state: "detached" }); step("phone opens the app itself, not the frame");
   await tabs.getByRole("link", { name: "Customers" }).click(); await page.getByRole("button", { name: /Ritesh CJ-C001/ }).click(); await see("11.000 g"); await shot("p-ritesh");
   await page.getByRole("button", { name: "New order" }).click(); await page.getByLabel("Item name").fill("Demo Necklace"); await page.getByLabel("Gross weight (g)").fill("20"); await page.getByLabel("Required purity").selectOption("90");
   assert.equal(await page.getByTestId("fine").innerText(), "18.000 g"); await page.getByRole("button", { name: "Create order" }).click(); await page.waitForURL(/orders\/(?!new)/); await see("29.000 g"); await shot("p-order"); step("order booked, 29 g pending");
@@ -56,7 +56,10 @@ async function guide() { // the explanation beside the phone follows whatever is
     await dlg.getByRole("button", { name: "Close" }).click(); await says("Reports");
   }
   await app.getByRole("link", { name: "Customers", exact: true }).first().click(); await says("Customers"); await app.getByRole("button", { name: /Ritesh CJ-C001/ }).click(); await says("Customer account"); await app.getByRole("tab", { name: /Gold transactions/ }).click(); await says("Every gold deposit, booking and delivery", 0);
-  await page.setViewportSize({ width: 1366, height: 768 }); await fits("Customer account"); await at("customer"); step("side panel explains every section, tab and form");
+  await page.setViewportSize({ width: 1366, height: 768 }); await fits("Customer account"); await at("customer");
+  await side.getByRole("button", { name: "हिंदी" }).click(); await says("ग्राहक का खाता"); await says("सोने की हर जमा", 0); await fits("Customer account in Hindi"); await at("customer-hi"); await page.setViewportSize({ width: 1920, height: 1000 });
+  await app.getByRole("button", { name: "New entry" }).click(); await dlg.getByRole("button", { name: "Record gold return" }).click(); await says("कारीगर से वापसी"); await page.setViewportSize({ width: 1366, height: 768 }); await fits("Gold return in Hindi"); await at("return-hi"); await page.setViewportSize({ width: 1920, height: 1000 });
+  await dlg.getByRole("button", { name: "What is this?" }).click(); await dlg.getByText("मजदूरी और कटिंग").waitFor(); await dlg.getByRole("button", { name: "English" }).click(); await says("Gold return"); step("Hindi and English switch together in the panel and the phone"); step("side panel explains every section, tab and form");
 }
 async function smallLaptop() { // the frame is scaled down here, so click by real mouse position
   const page = await open({ viewport: { width: 1366, height: 680 } }), app = page.frameLocator("iframe"); await page.goto(base); await app.getByRole("button", { name: "Owner", exact: true }).waitFor();

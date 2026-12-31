@@ -1,6 +1,7 @@
 import type { FormKind } from "@/components/forms/core";
+import { FORMS_HI, SCREENS_HI, SHEETS_HI, TABS_HI } from "./guide-hi";
 
-/** Plain-language explanation of every screen, tab and form, shown beside the phone and behind the info button. */
+/** Plain-language explanation of every screen, tab and form, shown beside the phone and behind the info button. Hindi is in guide-hi.ts. */
 export interface Topic { title: string; does: string; helps: string[]; example?: string }
 /** What is open now. `tab` is "<tab group>/<tab id>". */
 export interface Place { path: string; form: string; tab: string; sheet: string }
@@ -68,10 +69,13 @@ const TABS: Record<string, [string, string]> = {
   "Reports/karigar-performance": ["Karigar performance", "Jobs finished, late returns and cutting, karigar by karigar."], "Reports/gold-stock": ["Gold stock report", "How gold stock changed in the period."], "Reports/silver-stock": ["Silver stock report", "How silver stock changed in the period."], "Reports/making": ["Profit and making charges", "Making charged to customers, less making paid to karigars."],
 };
 
-export function topicFor(p: Place): Topic & { tab?: { label: string; text: string } } {
-  if (p.form in FORMS) return FORMS[p.form as FormKind];
-  if (p.sheet in SHEETS) return SHEETS[p.sheet];
-  const topic = SCREENS.find(([r]) => r.test(p.path))?.[1] ?? SCREENS[1][1], tab = TABS[p.tab];
-  return tab ? { ...topic, tab: { label: tab[0], text: tab[1] } } : topic;
+export type Language = "en" | "hi";
+/** The explanation for what is open: a form first, then an open sheet, then the screen and its tab. */
+export function topicFor(p: Place, lang: Language = "en"): Topic & { english: string; tab?: { label: string; text: string } } {
+  const hi = lang === "hi", pick = (en: Topic, other: Topic) => ({ ...(hi ? other : en), english: en.title });
+  if (p.form in FORMS) return pick(FORMS[p.form as FormKind], FORMS_HI[p.form as FormKind]);
+  if (p.sheet in SHEETS) return pick(SHEETS[p.sheet], SHEETS_HI[p.sheet]);
+  const en = SCREENS.find(([r]) => r.test(p.path))?.[1] ?? SCREENS[1][1], topic = pick(en, SCREENS_HI[en.title]), tab = TABS[p.tab];
+  return tab ? { ...topic, tab: { label: tab[0], text: hi ? TABS_HI[p.tab] : tab[1] } } : topic;
 }
-export const guideKeys = { tabs: Object.keys(TABS), screens: SCREENS.map(([, t]) => t.title) };
+export const guideKeys = { tabs: Object.keys(TABS), screens: SCREENS.map(([, t]) => t.title), sheets: Object.keys(SHEETS) };
