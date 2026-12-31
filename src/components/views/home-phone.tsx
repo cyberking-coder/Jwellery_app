@@ -29,7 +29,7 @@ export function HomePhone() {
         <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-white/15 pt-4"><Small label="With karigars" value={fmtG(d.karigarPending)} /><Small label="Shop fine gold" value={fmtG(d.gold.current)} /><Small label="Shop silver" value={fmtG(d.silver.current)} /></dl>
       </section>
       <section aria-label="Cash account" className="grid grid-cols-2 divide-x rounded-2xl border bg-paper py-3.5">
-        <div className="px-4"><p className="text-[13px] text-muted">Cash to receive</p><p className="num text-lg font-medium text-due">{fmtINR(d.cashDue)}</p></div>
+        <div className="px-4"><p className="text-[13px] text-muted">Cash to receive</p><p className={`num text-lg font-medium ${d.cashDue.isZero() ? "" : "text-due"}`}>{fmtINR(d.cashDue)}</p></div>
         <div className="px-4"><p className="text-[13px] text-muted">To pay karigars</p><p className="num text-lg font-medium">{fmtINR(d.karigarPayable)}</p></div>
       </section>
       {d.toVerify > 0 && <Link href="/jobs?show=verify" className="flex items-center gap-3 rounded-2xl bg-wait-wash px-4 py-3 text-wait"><AlertTriangle className="size-5 shrink-0" /><span className="flex-1 text-[13.5px] leading-snug">{d.toVerify} karigar return{d.toVerify > 1 ? "s" : ""} with a gold difference to verify</span><ChevronRight className="size-5" /></Link>}
