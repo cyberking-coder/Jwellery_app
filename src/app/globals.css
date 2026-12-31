@@ -19,8 +19,8 @@
   --color-wait-wash: #fdf3dd;
   --color-info: #1f5f86;
   --color-info-wash: #eaf3f8;
-  --font-sans: var(--font-plex), system-ui, sans-serif;
-  --font-display: var(--font-marcellus), Georgia, serif;
+  --font-sans: var(--font-plex), var(--font-devanagari), system-ui, sans-serif;
+  --font-display: var(--font-marcellus), var(--font-devanagari), Georgia, serif;
   --animate-in: in 0.16s ease-out;
   --animate-fade: fade 0.14s ease-out;
   @keyframes in { from { opacity: 0; transform: translateY(8px); } }

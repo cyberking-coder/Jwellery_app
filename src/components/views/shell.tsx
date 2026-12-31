@@ -9,7 +9,7 @@ import { logout, switchDemoUser } from "@/app/actions";
 import { Button, Confirm, Dialog, Input, Menu } from "@/components/ui";
 import { FormHost } from "@/components/forms/host";
 import { openForm, useForms } from "@/components/forms/core";
-import { GuideText } from "@/components/shared/guide-text";
+import { GuideText, LanguageSwitch } from "@/components/shared/guide-text";
 import { Logo } from "@/components/shared/brand";
 import { Note } from "@/components/shared/bits";
 import { partyName, TXN_LABEL } from "@/lib/domain/selectors";
@@ -18,6 +18,7 @@ import type { Session } from "@/lib/server/session";
 import { todayISO, useDb, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { topicFor } from "@/lib/guide";
+import { useGuideLanguage } from "@/lib/guide-language";
 import { announcePlace, useOpenTab } from "@/lib/place";
 import { setView, syncFrameAddress } from "@/lib/view";
 
@@ -110,7 +111,7 @@ export function Shell({ session, children }: { session: Session; children: React
   const boot = useStore((s) => s.boot), db = useStore((s) => s.db), loadError = useStore((s) => s.loadError), replace = useStore((s) => s.replace), live = useStore((s) => s.session);
   const [sheet, setSheet] = React.useState<"" | "menu" | "add">(""), [find, setFind] = React.useState(false), [reset, setReset] = React.useState(false), router = useRouter(), path = usePathname();
   React.useEffect(() => boot(session), [boot, session]);
-  const form = useForms((s) => s.open?.kind ?? ""), openTab = useOpenTab((s) => s.tab), [about, setAbout] = React.useState(false), here = topicFor({ path, form: "", tab: openTab, sheet: "" });
+  const form = useForms((s) => s.open?.kind ?? ""), openTab = useOpenTab((s) => s.tab), [about, setAbout] = React.useState(false), here = { path, form: "", tab: openTab, sheet: "" }, guideLanguage = useGuideLanguage();
   React.useEffect(syncFrameAddress, [path]);
   React.useEffect(() => announcePlace({ path, form, tab: openTab, sheet }), [path, form, openTab, sheet]);
   if (loadError) return (
@@ -159,7 +160,7 @@ export function Shell({ session, children }: { session: Session; children: React
         <div className="grid grid-cols-4 gap-y-3">{MODULES.map((n) => <Link key={n.href} href={n.href} onClick={close} className={tileStyle}><Tile icon={<n.icon />} label={n.label} /></Link>)}</div>
         <div className="mt-4 flex gap-2 border-t pt-4">{framed && <Button variant="outline" className="flex-1" onClick={() => { document.cookie = "cj_view=wide; path=/; max-age=31536000; samesite=lax"; window.parent.location.reload(); }}><Monitor />Desktop view</Button>}<Button variant="outline" className="flex-1" onClick={signOut}><LogOut />Log out</Button></div>
       </Sheet>
-      <Dialog open={about} onOpenChange={setAbout} title={here.title}><GuideText topic={here} /></Dialog>
+      <Dialog open={about} onOpenChange={setAbout} title={topicFor(here, guideLanguage).title}><div className="mb-4"><LanguageSwitch /></div><GuideText place={here} /></Dialog>
       <FormHost />
     </div>
   );
