@@ -11,10 +11,12 @@ import { addDays } from "@/lib/domain/seed";
 import { cellText, reportExcel, rightAligned, toPdfTable } from "@/lib/export";
 import { reportBlob } from "@/lib/pdf/render";
 import { todayISO, useCan, useDb } from "@/lib/store";
+import { useGuideTab } from "@/lib/place";
 import { cn, fmtDate, saveBlob } from "@/lib/utils";
 
 export default function ReportsPage() {
   const db = useDb(), can = useCan(), today = todayISO(), [id, setId] = React.useState(REPORTS[0].id), [from, setFrom] = React.useState(addDays(today, -180)), [to, setTo] = React.useState(today), [busy, setBusy] = React.useState("");
+  useGuideTab("Reports", id);
   const def = REPORTS.find((r) => r.id === id)!, bad = !to || (!def.asOf && (!from || from > to)), report = React.useMemo(() => (bad ? { columns: [], rows: [] } : def.build(db, from, to)), [db, def, from, to, bad]), totals = reportTotals(report);
   if (!can("reports")) return <><PageHeader title="Reports" /><Note tone="wait">Your account cannot view reports yet. Ask the Owner to enable it in Settings → Users.</Note></>;
   const period = def.asOf ? `As on ${fmtDate(to)}` : `${fmtDate(from)} to ${fmtDate(to)}`, groups = [...new Set(REPORTS.map((r) => r.group))];

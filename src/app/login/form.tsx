@@ -4,11 +4,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { login } from "@/app/actions";
 import { Button, Checkbox, Input } from "@/components/ui";
 import { Note } from "@/components/shared/bits";
+import { announcePlace } from "@/lib/place";
 import { syncFrameAddress } from "@/lib/view";
 import { Gem } from "@/components/shared/brand";
 
 export function LoginForm({ demo }: { demo: boolean }) {
-  React.useEffect(syncFrameAddress, []);
+  React.useEffect(() => { syncFrameAddress(); announcePlace({ path: "/login", form: "", tab: "", sheet: "" }); }, []);
   const [v, setV] = React.useState({ login: "", password: "", remember: false }), [show, setShow] = React.useState(false), [error, setError] = React.useState(""), [busy, setBusy] = React.useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setError("");

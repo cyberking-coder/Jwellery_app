@@ -3,12 +3,13 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog as Dg, Popover } from "radix-ui";
-import { ArrowLeftRight, BarChart3, BookOpenText, Boxes, ChevronDown, ClipboardList, FileText, Gem as GemIcon, Hammer, HandCoins, LayoutDashboard, LogOut, Menu as MenuIcon, Monitor, PlayCircle, Plus, Search, Settings, Smartphone, UserCog, UserPlus, Users, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, BarChart3, BookOpenText, Boxes, ChevronDown, ClipboardList, FileText, Gem as GemIcon, Hammer, HandCoins, Info, LayoutDashboard, LogOut, Menu as MenuIcon, Monitor, PlayCircle, Plus, Search, Settings, Smartphone, UserCog, UserPlus, Users, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 import { logout, switchDemoUser } from "@/app/actions";
-import { Button, Confirm, Input, Menu } from "@/components/ui";
+import { Button, Confirm, Dialog, Input, Menu } from "@/components/ui";
 import { FormHost } from "@/components/forms/host";
-import { openForm } from "@/components/forms/core";
+import { openForm, useForms } from "@/components/forms/core";
+import { GuideText } from "@/components/shared/guide-text";
 import { Logo } from "@/components/shared/brand";
 import { Note } from "@/components/shared/bits";
 import { partyName, TXN_LABEL } from "@/lib/domain/selectors";
@@ -16,6 +17,8 @@ import { seedDatabase } from "@/lib/domain/seed";
 import type { Session } from "@/lib/server/session";
 import { todayISO, useDb, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { topicFor } from "@/lib/guide";
+import { announcePlace, useOpenTab } from "@/lib/place";
 import { setView, syncFrameAddress } from "@/lib/view";
 
 const NAV = [
@@ -107,7 +110,9 @@ export function Shell({ session, children }: { session: Session; children: React
   const boot = useStore((s) => s.boot), db = useStore((s) => s.db), loadError = useStore((s) => s.loadError), replace = useStore((s) => s.replace), live = useStore((s) => s.session);
   const [sheet, setSheet] = React.useState<"" | "menu" | "add">(""), [find, setFind] = React.useState(false), [reset, setReset] = React.useState(false), router = useRouter(), path = usePathname();
   React.useEffect(() => boot(session), [boot, session]);
+  const form = useForms((s) => s.open?.kind ?? ""), openTab = useOpenTab((s) => s.tab), [about, setAbout] = React.useState(false), here = topicFor({ path, form: "", tab: openTab, sheet: "" });
   React.useEffect(syncFrameAddress, [path]);
+  React.useEffect(() => announcePlace({ path, form, tab: openTab, sheet }), [path, form, openTab, sheet]);
   if (loadError) return (
     <main className="mx-auto max-w-lg px-4 py-20"><h1 className="mb-3 font-display text-2xl">Saved data could not be opened</h1><Note tone="due">{loadError} Nothing has been deleted. If you have a backup file you can restore it after resetting to the sample data.</Note><Button className="mt-4" onClick={() => setReset(true)}>Reset to sample data</Button>
       <Confirm open={reset} danger title="Replace the saved data?" confirmLabel="Replace with sample data" onCancel={() => setReset(false)} onConfirm={() => { replace(seedDatabase(todayISO())); setReset(false); }}>The unreadable data on this device will be overwritten.</Confirm></main>
@@ -129,12 +134,14 @@ export function Shell({ session, children }: { session: Session; children: React
       <header className="sticky top-0 z-20 flex h-14 items-center gap-1 bg-ivory/95 px-4 backdrop-blur lg:hidden">
         {find ? <><GlobalSearch autoFocus onDone={() => setFind(false)} /><Button variant="ghost" size="icon" className="-mr-2 shrink-0" aria-label="Close search" onClick={() => setFind(false)}><X className="!size-5" /></Button></> : <>
           <Link href="/" className="mr-auto min-w-0"><Logo name={db.settings.shopName} logo={db.settings.logo} tagline={false} /></Link>
+          <Button variant="ghost" size="icon" className="size-11 text-gold-deep" aria-label="About this screen" onClick={() => setAbout(true)}><Info className="!size-5" /></Button>
           <Button variant="ghost" size="icon" className="size-11" aria-label="Search" onClick={() => setFind(true)}><Search className="!size-5" /></Button>
           <Button variant="ghost" size="icon" className="-mr-2 size-11" aria-label="Open menu" onClick={() => setSheet("menu")}><MenuIcon className="!size-[22px]" /></Button></>}
       </header>
       <header className="sticky top-0 z-20 hidden h-16 items-center gap-3 border-b bg-paper/95 px-6 backdrop-blur lg:flex">
         <GlobalSearch />
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <Button variant="ghost" className="text-gold-deep" onClick={() => setAbout(true)}><Info />About this screen</Button>
           <Menu trigger={<Button className="max-sm:w-10 max-sm:px-0" aria-label="New entry"><Plus /><span className="max-sm:hidden">New entry</span></Button>} items={quickActions((h) => router.push(h))} />
           <Menu trigger={<Button variant="ghost" className="max-sm:px-2" aria-label={`Account: ${name}`}><span className="grid size-7 place-items-center rounded-full bg-gold-wash text-[13px] font-medium text-gold-deep">{name[0]}</span><span className="max-w-36 truncate max-md:hidden">{name}</span><ChevronDown className="max-sm:hidden" /></Button>}
             items={[...(live.demo ? [{ label: `Switch to ${other} (demo)`, icon: <UserCog />, onSelect: () => void swap() }] : []), { label: "Settings", icon: <Settings />, onSelect: () => router.push("/settings") }, { label: "Phone view", icon: <Smartphone />, onSelect: () => setView("phone") }, { label: "Log out", icon: <LogOut />, onSelect: signOut }]} />
@@ -152,6 +159,7 @@ export function Shell({ session, children }: { session: Session; children: React
         <div className="grid grid-cols-4 gap-y-3">{MODULES.map((n) => <Link key={n.href} href={n.href} onClick={close} className={tileStyle}><Tile icon={<n.icon />} label={n.label} /></Link>)}</div>
         <div className="mt-4 flex gap-2 border-t pt-4">{framed && <Button variant="outline" className="flex-1" onClick={() => { document.cookie = "cj_view=wide; path=/; max-age=31536000; samesite=lax"; window.parent.location.reload(); }}><Monitor />Desktop view</Button>}<Button variant="outline" className="flex-1" onClick={signOut}><LogOut />Log out</Button></div>
       </Sheet>
+      <Dialog open={about} onOpenChange={setAbout} title={here.title}><GuideText topic={here} /></Dialog>
       <FormHost />
     </div>
   );
