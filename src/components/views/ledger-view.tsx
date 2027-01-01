@@ -73,5 +73,5 @@ export function LedgerView({ scope, title, partyLabel, meaning }: { scope: Scope
   );
 }
 export const MEANING = {
-  customer: { dr: "To receive from customer", cr: "To give to customer" }, karigar: { dr: "To receive from karigar", cr: "To give to karigar" }, stock: { dr: "In the shop", cr: "Short" }, book: { dr: "Net received", cr: "Net paid out" },
+  customer: { dr: "To receive from customer", cr: "Held by the shop for the customer" }, karigar: { dr: "To receive from karigar", cr: "To give to karigar" }, stock: { dr: "In the shop", cr: "Short" }, book: { dr: "Net received", cr: "Net paid out" },
 };

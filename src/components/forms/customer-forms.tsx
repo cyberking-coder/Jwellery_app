@@ -3,7 +3,7 @@ import { Checkbox } from "@/components/ui";
 import { Note, PartyBalance, Row } from "@/components/shared/bits";
 import { calcFine, dec, fmtG, fmtINR, rupees, type Dec } from "@/lib/domain/decimal";
 import { CUSTOMER_CASH, GOLD_TYPES, PAYMENT_MODES } from "@/lib/domain/schemas";
-import { balance, bucketOf, customerSummary, isOpenOrder, itemProgress } from "@/lib/domain/selectors";
+import { balance, bucketOf, customerSummary, holdsAdvance, isOpenOrder, itemProgress } from "@/lib/domain/selectors";
 import type { Database } from "@/lib/domain/types";
 import { todayISO, useDb } from "@/lib/store";
 import { closeForm, F, FineCalc, FormDialog, orZero, PurityInput, useCommandForm, type FormProps } from "./core";
@@ -100,7 +100,7 @@ export function CustomerCashForm({ customerId = "", kind = "Cash Received", orde
       <F f={f} name="orderId" label="Against order" type="select" placeholder="None" options={db.orders.filter((o) => o.customerId === f.v.customerId && o.status !== "Cancelled").map((o) => ({ value: o.id, label: o.number }))} />
       <F f={f} name="reference" label="Reference number" placeholder="Optional" />
       {charge && <Note tone="info" className="col-span-full">This bills the customer. No money changes hands. Making charges entered on a delivery are billed automatically, so do not repeat them here.</Note>}
-      {b && <dl className="col-span-full rounded-lg border px-3.5 py-1.5"><Row label="Current cash balance" value={<PartyBalance value={b} unit="cash" />} /><Row strong label="Balance after saving" value={<PartyBalance value={debit ? b.plus(amt) : b.minus(amt)} unit="cash" />} /></dl>}
+      {b && <dl className="col-span-full rounded-lg border px-3.5 py-1.5"><Row label="Current cash balance" value={<PartyBalance value={b} unit="cash" credit={holdsAdvance(db, f.v.customerId) ? "advance" : "to give"} />} /><Row strong label="Balance after saving" value={<PartyBalance value={debit ? b.plus(amt) : b.minus(amt)} unit="cash" credit={holdsAdvance(db, f.v.customerId) ? "advance" : "to give"} />} /></dl>}
       <F f={f} name="notes" label={adj ? "Reason (required)" : "Notes"} type="area" />
     </FormDialog>
   );

@@ -1,5 +1,5 @@
 import { ZERO, dec, fmtG, fmtINR, fmtNum, fmtPct, sum, type Dec } from "@/lib/domain/decimal";
-import { byDate, databaseAt, describeRules, isActive, jobs, ledger, signed } from "@/lib/domain/selectors";
+import { byDate, databaseAt, describeRules, holdsAdvance, isActive, jobs, ledger, signed } from "@/lib/domain/selectors";
 import type { Database, Settings, StatementRecord, TxnType } from "@/lib/domain/types";
 import { fmtDate } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export function buildStatement(live: Database, rec: StatementRecord): StatementD
     return {
       title: unit === "g" ? "Fine gold account" : "Cash account",
       lines: [{ label: "Old balance", value: side(old, unit), strong: true }, ...lines, { label: "Current balance (this period)", value: side(net, unit) }, { label: "Total balance", value: side(v, unit), strong: true }],
-      footer: v.isZero() ? "Account is settled" : `${f(v.abs())} ${v.gt(0) ? `to be received from ${party.name}` : `to be given to ${party.name}`}`,
+      footer: v.isZero() ? "Account is settled" : `${f(v.abs())} ${v.gt(0) ? `to be received from ${party.name}` : unit === "₹" && cust && holdsAdvance(db, party.id) ? `advance from ${party.name}, to be adjusted in the bill` : `to be given to ${party.name}`}`,
     };
   };
 
@@ -109,6 +109,6 @@ export function buildStatement(live: Database, rec: StatementRecord): StatementD
   return {
     kind: rec.partyType, settings: db.settings, number: rec.number, date: fmtDate(rec.createdAt), period: `${fmtDate(rec.from)} to ${fmtDate(rec.to)}`, sample: !!party.sample,
     party: { name: party.name, code: party.code, mobile: party.mobile, address: party.address, extra: kar?.workType }, tables, summary: [block("g"), block("₹")],
-    notes: [...waiting.map((j) => `${j.issue.number}: a difference of ${plus(j.difference)} g is awaiting verification and may change this balance.`), `Dr = to be received from ${party.name}. Cr = to be given to ${party.name}.`, db.settings.statementFooter].filter(Boolean),
+    notes: [...waiting.map((j) => `${j.issue.number}: a difference of ${plus(j.difference)} g is awaiting verification and may change this balance.`), cust ? `Dr = ${party.name} has to give. Cr = held by the shop for ${party.name}.` : `Dr = to be received from ${party.name}. Cr = to be given to ${party.name}.`, db.settings.statementFooter].filter(Boolean),
   };
 }

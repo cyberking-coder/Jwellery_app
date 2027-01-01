@@ -21,7 +21,7 @@ export default function CustomersPage() {
     { id: "mobile", header: "Mobile", cell: (r) => <span className="num">{r.c.mobile}</span> },
     { id: "orders", header: "Orders", right: true, cell: (r) => r.s.orders.length, sort: (r) => r.s.orders.length },
     { id: "gold", header: "Fine gold balance", right: true, cell: (r) => <PartyBalance value={r.s.gold} unit="gold" />, sort: (r) => r.s.gold.toNumber() },
-    { id: "cash", header: "Cash balance", right: true, cell: (r) => <PartyBalance value={r.s.cash} unit="cash" />, sort: (r) => r.s.cash.toNumber() },
+    { id: "cash", header: "Cash balance", right: true, cell: (r) => <PartyBalance value={r.s.cash} unit="cash" credit={r.s.cashCredit} />, sort: (r) => r.s.cash.toNumber() },
     { id: "last", header: "Last transaction", cell: (r) => <span className="num text-muted">{fmtDate(r.s.lastDate)}</span>, sort: (r) => r.s.lastDate },
     { id: "status", header: "Status", cell: (r) => <Status value={r.c.status} /> },
   ];

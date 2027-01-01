@@ -39,7 +39,7 @@ export default function OrderPage() {
         <div className="space-y-4">
           <Card title="Summary"><dl><Row label="Total gross weight" value={fmtG(t.gross)} /><Row label="Total fine gold required" value={fmtG(t.fine)} /><Row strong label="Estimated amount" value={fmtINR(t.amount)} /><Row label="Advance received" value={fmtINR(adv)} /><Row strong label="Pending amount" value={fmtINR(t.amount.minus(adv))} />{!charged.isZero() && <Row label="Billed on delivery" value={fmtINR(charged)} />}</dl>
             <p className="mt-2 text-[12.5px] text-muted">Estimate includes gold value. Only making and other charges are billed in cash.</p></Card>
-          <Card title={`${c.name}'s balances`}><dl><Row label="Fine gold" value={<PartyBalance value={s.gold} unit="gold" />} /><Row label="Cash" value={<PartyBalance value={s.cash} unit="cash" />} /></dl></Card>
+          <Card title={`${c.name}'s balances`}><dl><Row label="Fine gold" value={<PartyBalance value={s.gold} unit="gold" />} /><Row label="Cash" value={<PartyBalance value={s.cash} unit="cash" credit={s.cashCredit} />} /></dl></Card>
           {open && <Card title="Manage order"><label className="mb-1 block text-[13px] font-medium" htmlFor="st">Order status</label><Select id="st" value={o.status} disabled={!can("orders")} onChange={(e) => void setStatus(e.target.value)}>{EDITABLE_STATUSES.map((x) => <option key={x}>{x}</option>)}</Select><p className="mt-1 text-[12.5px] text-muted">Changes on its own when gold is issued, returned or delivered.</p><Button variant="outline" className="mt-3 w-full text-due" onClick={() => openForm("cancelOrder", { orderId: id })}>Cancel order</Button></Card>}
           {o.notes && <Note tone="plain">{o.notes}</Note>}
         </div>
