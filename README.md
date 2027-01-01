@@ -36,6 +36,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the accounting rules.
 
 ## Phone and desktop views
 
-The prototype is designed as a phone app. On a phone the link opens it directly, and it can be added to the home screen. On a computer the same link shows it inside a phone frame; use **Full desktop view** beside the phone to switch, and **Phone view** in the account menu to go back.
+The prototype is designed as a phone app. On a phone the link opens it directly, and it can be added to the home screen. On a computer the same link shows it inside a phone frame; use **Full desktop view** beside the phone to switch, and the **Phone view** button at the top to go back.
 
 Beside the phone, a panel explains the screen, tab or form that is open. On a phone the same text is behind the info button. It can be read in English or Hindi. The text is in `src/lib/guide.ts` and `src/lib/guide-hi.ts`.

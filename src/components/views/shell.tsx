@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog as Dg, Popover } from "radix-ui";
-import { ArrowLeftRight, BarChart3, BookOpenText, Boxes, ChevronDown, ClipboardList, FileText, Gem as GemIcon, Hammer, HandCoins, Info, LayoutDashboard, LogOut, Menu as MenuIcon, Monitor, PlayCircle, Plus, Search, Settings, Smartphone, UserCog, UserPlus, Users, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, BarChart3, BookOpenText, Boxes, ChevronDown, ClipboardList, FileText, Gem as GemIcon, Hammer, HandCoins, Info, LayoutDashboard, LogOut, Menu as MenuIcon, Monitor, PlayCircle, Plus, Search, Settings, UserCog, UserPlus, Users, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 import { logout, switchDemoUser } from "@/app/actions";
 import { Button, Confirm, Dialog, Input, Menu } from "@/components/ui";
@@ -12,6 +12,7 @@ import { openForm, useForms } from "@/components/forms/core";
 import { GuideText, LanguageSwitch } from "@/components/shared/guide-text";
 import { Logo } from "@/components/shared/brand";
 import { Note } from "@/components/shared/bits";
+import { PhoneViewButton } from "@/components/shared/phone-view-button";
 import { partyName, TXN_LABEL } from "@/lib/domain/selectors";
 import { seedDatabase } from "@/lib/domain/seed";
 import type { Session } from "@/lib/server/session";
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { topicFor } from "@/lib/guide";
 import { useGuideLanguage } from "@/lib/guide-language";
 import { announcePlace, useOpenTab } from "@/lib/place";
-import { setView, syncFrameAddress } from "@/lib/view";
+import { syncFrameAddress } from "@/lib/view";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -135,6 +136,7 @@ export function Shell({ session, children }: { session: Session; children: React
       <header className="sticky top-0 z-20 flex h-14 items-center gap-1 bg-ivory/95 px-4 backdrop-blur lg:hidden">
         {find ? <><GlobalSearch autoFocus onDone={() => setFind(false)} /><Button variant="ghost" size="icon" className="-mr-2 shrink-0" aria-label="Close search" onClick={() => setFind(false)}><X className="!size-5" /></Button></> : <>
           <Link href="/" className="mr-auto min-w-0"><Logo name={db.settings.shopName} logo={db.settings.logo} tagline={false} /></Link>
+          <PhoneViewButton className="mr-1 h-9 px-3" />
           <Button variant="ghost" size="icon" className="size-11 text-gold-deep" aria-label="About this screen" onClick={() => setAbout(true)}><Info className="!size-5" /></Button>
           <Button variant="ghost" size="icon" className="size-11" aria-label="Search" onClick={() => setFind(true)}><Search className="!size-5" /></Button>
           <Button variant="ghost" size="icon" className="-mr-2 size-11" aria-label="Open menu" onClick={() => setSheet("menu")}><MenuIcon className="!size-[22px]" /></Button></>}
@@ -142,10 +144,11 @@ export function Shell({ session, children }: { session: Session; children: React
       <header className="sticky top-0 z-20 hidden h-16 items-center gap-3 border-b bg-paper/95 px-6 backdrop-blur lg:flex">
         <GlobalSearch />
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <PhoneViewButton />
           <Button variant="ghost" className="text-gold-deep" onClick={() => setAbout(true)}><Info />About this screen</Button>
           <Menu trigger={<Button className="max-sm:w-10 max-sm:px-0" aria-label="New entry"><Plus /><span className="max-sm:hidden">New entry</span></Button>} items={quickActions((h) => router.push(h))} />
           <Menu trigger={<Button variant="ghost" className="max-sm:px-2" aria-label={`Account: ${name}`}><span className="grid size-7 place-items-center rounded-full bg-gold-wash text-[13px] font-medium text-gold-deep">{name[0]}</span><span className="max-w-36 truncate max-md:hidden">{name}</span><ChevronDown className="max-sm:hidden" /></Button>}
-            items={[...(live.demo ? [{ label: `Switch to ${other} (demo)`, icon: <UserCog />, onSelect: () => void swap() }] : []), { label: "Settings", icon: <Settings />, onSelect: () => router.push("/settings") }, { label: "Phone view", icon: <Smartphone />, onSelect: () => setView("phone") }, { label: "Log out", icon: <LogOut />, onSelect: signOut }]} />
+            items={[...(live.demo ? [{ label: `Switch to ${other} (demo)`, icon: <UserCog />, onSelect: () => void swap() }] : []), { label: "Settings", icon: <Settings />, onSelect: () => router.push("/settings") }, { label: "Log out", icon: <LogOut />, onSelect: signOut }]} />
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[1320px] px-4 pb-28 pt-2 lg:px-6 lg:pb-12 lg:pt-5">{children}</main>
