@@ -44,7 +44,7 @@ const FORMS: Record<FormKind, Topic> = {
   cancelOrder: { title: "Cancel order", does: "Cancels an order and removes the gold it still needed from the customer's account.", helps: ["The balance is corrected straight away.", "The reason stays on record."] },
   statement: { title: "Make a statement", does: "Choose a customer or karigar and a period, and the app prepares the PDF statement.", helps: ["Ready in seconds at the counter.", "Includes the old balance, all entries and the closing balance."] },
   viewStatement: { title: "Preview and share", does: "Shows the finished PDF. You can download, print or share it, or open WhatsApp with the message ready.", helps: ["Check the statement before it goes out.", "Attach the PDF in WhatsApp and press send."] },
-  txn: { title: "Entry details", does: "Shows one entry in full: weight, purity, fine gold, amount, who made it and when.", helps: ["Settle any question with the original record.", "Reverse the entry from here if it was a mistake."] },
+  txn: { title: "Entry details", does: "Shows one entry in full: weight, purity, fine gold, amount, what changed, who made it and when.", helps: ["Settle any question with the original record.", "Reverse the entry from here if it was a mistake."] },
 };
 const SHEETS: Record<string, Topic> = {
   add: { title: "New entry", does: "The gold + button opens every kind of entry: order, gold deposit, karigar work, delivery, cash and statement.", helps: ["Make any entry from any screen.", "Only a few taps while the customer is waiting."] },
