@@ -1,7 +1,9 @@
 "use client";
+import { ArrowRight } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
 import { Note, Row, Status } from "@/components/shared/bits";
 import { dec, fmtG, fmtINR, fmtNum, fmtPct } from "@/lib/domain/decimal";
+import { plainMoves } from "@/lib/domain/moves";
 import { MOVEMENTS } from "@/lib/domain/schemas";
 import { balance, bucketOf, partyName, refOf, TXN_LABEL } from "@/lib/domain/selectors";
 import type { Account, Form, Metal } from "@/lib/domain/types";
@@ -68,12 +70,14 @@ export function TxnDetail({ txnId }: FormProps["txn"]) {
         {t.notes && <Row label="Notes" value={<span className="whitespace-normal">{t.notes}</span>} />}
         <Row label="Entered by" value={`${t.createdBy}, ${fmtDateTime(t.createdAt)}`} />
       </dl>
-      <h3 className="mb-1.5 text-[13px] font-medium">Double entry</h3>
-      <div className="overflow-x-auto rounded-lg border"><table className="w-full text-[13px]">
+      <h3 className="mb-1.5 text-[13px] font-medium">What changed</h3>
+      <ul className="divide-y rounded-lg border bg-gold-wash">{plainMoves(db, t).map((m, i) => <li key={i} className="px-3.5 py-2.5">{"text" in m ? m.text : <><b className="num font-medium">{m.amount}</b><span className="mt-0.5 flex flex-wrap items-center gap-2">{m.from}<ArrowRight role="img" aria-label="to" className="size-4 shrink-0 text-gold-deep" />{m.to}</span></>}</li>)}
+        {!t.postings.length && <li className="px-3.5 py-2.5 text-muted">No balances changed.</li>}</ul>
+      {t.postings.length > 0 && <details className="mt-2 text-[13px]"><summary className="w-fit cursor-pointer py-2 text-muted">For accountant</summary>
+      <div className="mt-1 overflow-x-auto rounded-lg border"><table className="w-full text-[13px]">
         <thead><tr className="border-b bg-ivory text-left text-muted"><th className="px-3 py-2 font-medium">Account</th><th className="px-3 py-2 text-right font-medium">Debit</th><th className="px-3 py-2 text-right font-medium">Credit</th></tr></thead>
-        <tbody>{t.postings.map((p, i) => { const v = p.unit === "INR" ? fmtINR(p.amount) : `${fmtNum(p.amount)} g ${p.unit}`; return <tr key={i} className="border-b last:border-0"><td className="px-3 py-2">{ACCOUNT[p.account]}</td><td className="num px-3 py-2 text-right">{p.side === "debit" && v}</td><td className="num px-3 py-2 text-right">{p.side === "credit" && v}</td></tr>; })}
-          {!t.postings.length && <tr><td colSpan={3} className="px-3 py-2 text-muted">No balances changed.</td></tr>}</tbody>
-      </table></div>
+        <tbody>{t.postings.map((p, i) => { const v = p.unit === "INR" ? fmtINR(p.amount) : `${fmtNum(p.amount)} g ${p.unit}`; return <tr key={i} className="border-b last:border-0"><td className="px-3 py-2">{ACCOUNT[p.account]}</td><td className="num px-3 py-2 text-right">{p.side === "debit" && v}</td><td className="num px-3 py-2 text-right">{p.side === "credit" && v}</td></tr>; })}</tbody>
+      </table></div></details>}
       {t.type === "order_booking" && <Note className="mt-3">To undo an order booking, cancel the order itself.</Note>}
     </Dialog>
   );
