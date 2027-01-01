@@ -38,7 +38,7 @@ export default function CustomerPage() {
         </>} />
       <Card className="mb-5"><dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-6">
         <div className="col-span-2 border-l-2 border-gold pl-3"><Figure label="Current fine gold balance" value={<PartyBalance value={s.gold} unit="gold" className="text-xl" />} note={s.gold.isZero() ? "Account is settled" : s.gold.gt(0) ? `${c.name} still has to give this gold` : "Shop is holding this for the customer"} /></div>
-        <div className="col-span-2 border-l-2 border-gold pl-3"><Figure label="Current cash balance" value={<PartyBalance value={s.cash} unit="cash" className="text-xl" />} note={s.cash.isZero() ? "Account is settled" : s.cash.gt(0) ? "Customer has to pay" : "Advance held by the shop"} /></div>
+        <div className="col-span-2 border-l-2 border-gold pl-3"><Figure label="Current cash balance" value={<PartyBalance value={s.cash} unit="cash" credit={s.cashCredit} className="text-xl" />} note={s.cash.isZero() ? "Account is settled" : s.cash.gt(0) ? "Customer has to pay" : s.cashCredit === "advance" ? "Advance held by the shop" : "Shop has to pay this"} /></div>
         <Figure label="Orders" value={s.orders.length} note={`${s.orders.filter((o) => o.status !== "Delivered" && o.status !== "Cancelled").length} open`} /><Figure label="Last transaction" value={fmtDate(s.lastDate)} />
       </dl></Card>
       <Tabs label="Customer account" value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview" }, { id: "orders", label: "Orders", count: s.orders.length }, { id: "gold", label: "Gold transactions", count: gold.length }, { id: "cash", label: "Cash transactions", count: cash.length }, { id: "ledger", label: "Ledger" }, { id: "documents", label: "Documents", count: statements.length }]}>
@@ -50,7 +50,7 @@ export default function CustomerPage() {
             <p className="mt-2 text-[12.5px] text-muted">Balance = opening + ordered but not delivered + delivered − deposited{!s.settled.isZero() && " − settled in cash"}.</p></Card>
           <Card title="Cash account"><dl>
             <Row label="Opening balance" value={<PartyBalance value={s.openingCash} unit="cash" words={false} />} /><Row label="Charges billed" value={fmtINR(s.charges)} /><Row label="Total cash received" value={fmtINR(s.received)} /><Row label="Total cash paid" value={fmtINR(s.paid)} />{!cashAdj.isZero() && <Row label="Adjustments" value={fmtINR(cashAdj)} />}
-            <Row strong label="Current balance" value={<PartyBalance value={s.cash} unit="cash" />} /></dl></Card>
+            <Row strong label="Current balance" value={<PartyBalance value={s.cash} unit="cash" credit={s.cashCredit} />} /></dl></Card>
           <Card title="Customer details" action={<Button size="sm" variant="ghost" onClick={() => openForm("customer", { id })}><Pencil />Edit</Button>}><dl>
             <Row label="Full name" value={c.name} /><Row label="Mobile" value={<a className="text-gold-deep hover:underline" href={`tel:+91${c.mobile}`}>{c.mobile}</a>} /><Row label="Address" value={<span className="whitespace-normal">{c.address || "—"}</span>} /><Row label="Customer ID" value={c.code} /><Row label="Account opened" value={fmtDate(c.openedOn)} /><Row label="Notes" value={<span className="whitespace-normal">{c.notes || "—"}</span>} /></dl></Card>
           <Card title="Latest entries" flush className="lg:col-span-3"><TxnTable rows={[...txns].sort((a, b) => b.seq - a.seq).slice(0, 6)} party={false} pageSize={6} /></Card>

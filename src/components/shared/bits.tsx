@@ -34,11 +34,11 @@ const statusTone: Record<string, Tone> = {
 export const Status = ({ value }: { value: string }) => <Badge tone={statusTone[value] ?? "plain"}>{value === "To verify" && <AlertTriangle />}{value[0].toUpperCase() + value.slice(1)}</Badge>;
 
 /** Signed party balance shown in words as well as colour. Debit = they owe the shop. */
-export function PartyBalance({ value, unit, className, words = true }: { value: Num; unit: "gold" | "cash"; className?: string; words?: boolean }) {
+export function PartyBalance({ value, unit, className, words = true, credit = "to give" }: { value: Num; unit: "gold" | "cash"; className?: string; words?: boolean; credit?: string }) {
   const v = dec(value), f = unit === "gold" ? fmtG : fmtINR;
   if (v.isZero()) return <span className={cn("num inline-flex items-center gap-1 text-muted", className)}><CircleCheck aria-hidden className="size-3.5" />Settled</span>;
   const due = v.gt(0);
-  return <span className={cn("num", due ? "text-due" : "text-ok", className)}><b className="font-medium">{f(v.abs())}</b> <span className="text-[12px]">{due ? "Dr" : "Cr"}{words && (due ? " · to receive" : " · to give")}</span></span>;
+  return <span className={cn("num", due ? "text-due" : "text-ok", className)}><b className="font-medium">{f(v.abs())}</b> <span className="text-[12px]">{due ? "Dr" : "Cr"}{words && ` · ${due ? "to receive" : credit}`}</span></span>;
 }
 export function Figure({ label, value, note, tone, icon }: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: "due" | "ok" | "wait"; icon?: React.ReactNode }) {
   return (

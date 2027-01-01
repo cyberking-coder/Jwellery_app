@@ -71,6 +71,8 @@ const sumPostings = (txns: Txn[], account: Account, side: "debit" | "credit") =>
 const openingOf = (txns: Txn[], account: Account) =>
   txns.filter((t) => t.type === "opening").flatMap((t) => t.postings).filter((p) => p.account === account).reduce<Dec>((a, p) => a.plus(signed(p)), ZERO);
 
+/** Cash on a customer's side is their advance, unless it came from the shop buying gold: then the shop really has to pay it. */
+export const holdsAdvance = (db: Database, customerId: string) => !db.txns.some((t) => t.customerId === customerId && t.type === "gold_settlement" && isActive(t) && t.postings.some((p) => p.account === "customer_cash" && p.side === "credit"));
 export function customerSummary(db: Database, id: string) {
   const all = db.txns.filter((t) => t.customerId === id && !t.karigarId), live = all.filter(isActive);
   const of = (...types: TxnType[]) => live.filter((t) => types.includes(t.type));
@@ -87,7 +89,7 @@ export function customerSummary(db: Database, id: string) {
     gold: balance(db, { account: "customer_gold", partyId: id }),
     openingCash: openingOf(live, "customer_cash"), received: moved("in"), paid: moved("out"),
     charges: sumPostings(live.filter((t) => t.type === "gold_delivery" || (t.type === "customer_cash" && !t.cash?.direction && t.cash?.kind !== "Payment Adjustment") || t.type === "gold_settlement"), "customer_cash", "debit"),
-    cash: balance(db, { account: "customer_cash", partyId: id }),
+    cash: balance(db, { account: "customer_cash", partyId: id }), cashCredit: holdsAdvance(db, id) ? "advance" : "to give",
     orders: db.orders.filter((o) => o.customerId === id), lastDate: dates.at(-1) ?? "",
   };
 }
