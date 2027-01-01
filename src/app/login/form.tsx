@@ -6,6 +6,7 @@ import { Button, Checkbox, Input } from "@/components/ui";
 import { Note } from "@/components/shared/bits";
 import { announcePlace } from "@/lib/place";
 import { syncFrameAddress } from "@/lib/view";
+import { PhoneViewButton } from "@/components/shared/phone-view-button";
 import { Gem } from "@/components/shared/brand";
 
 export function LoginForm({ demo }: { demo: boolean }) {
@@ -17,7 +18,8 @@ export function LoginForm({ demo }: { demo: boolean }) {
     setBusy(false);
   };
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
+    <main className="relative grid min-h-dvh place-items-center px-4 py-10">
+      <PhoneViewButton className="absolute right-4 top-4" />
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Gem className="mx-auto size-12 text-gold" />
